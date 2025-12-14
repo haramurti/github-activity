@@ -5,6 +5,22 @@ import java.net.http.HttpResponse;
 
 public class activity {
 
+    private static String extractValue(String json, String key) {
+        String searchKey = "\"" + key + "\":\"";
+        
+        int start = json.indexOf(searchKey);        
+
+        if (start == -1) {
+            return null; 
+        }
+
+        start = start + searchKey.length();
+
+        int end = json.indexOf("\"", start);
+
+        return json.substring(start, end);
+    }
+
     public static void main(String[] args) {
         //tempat untuk kita bisa simpan username 
         String username = "";
@@ -38,10 +54,69 @@ public class activity {
             HttpResponse.BodyHandlers.ofString()
         );
         System.out.println("Status Code: " + response.statusCode());
-            System.out.println("Isi Body: " + response.body());
+        System.out.println("Isi Body: " + response.body());
+        System.out.println("after translation");
+
+        if (response.statusCode()==200){
+            String json = response.body();
+            if (json.equals("[]")) {
+                    System.out.println("no activity");
+                    return; 
+                }
+
+                String content = json.trim().substring(1, json.length() - 1);
+
+                String[] events = content.split("(?<=\\}),(?=\\{)");
+
+                System.out.println("=== Recent Activity for " + username + " ===");
+                
+
+                int limit = Math.min(events.length, 999);
+
+                for (int i = 0; i < limit; i++) {
+                    String event = events[i];
+                    
+
+                    String type = extractValue(event, "type");
+                    String repoName = extractValue(event, "name");
+
+
+                    if (type == null || repoName == null) continue;
+
+
+                    String action;
+                    switch (type) {
+                        case "PushEvent":
+                            action = "Pushed commits to";
+                            break;
+                        case "IssuesEvent":
+                            action = "Opened a new issue in";
+                            break;
+                        case "WatchEvent":
+                            action = "Starred";
+                            break;
+                        case "CreateEvent":
+                            action = "Created a repository";
+                            break;
+                        case "ForkEvent":
+                            action = "Forked";
+                            break;
+                        case "PullRequestEvent":
+                            action = "Opened a Pull Request in";
+                            break;
+                        default:
+                            action = type;
+                            break;
+                    }
+
+                    System.out.println("- " + action + " " + repoName);
+                }
+
+        }
         }catch (Exception e) {
             System.out.println("cannot get request" + e.getMessage());
         }
     }
 
 }
+
