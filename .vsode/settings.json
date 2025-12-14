@@ -1,0 +1,12 @@
+{
+    "java.project.sourcePaths": ["."],
+    "java.jdt.ls.java.home": "/Library/Java/JavaVirtualMachines/jdk-23.jdk/Contents/Home",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-23",
+            "path": "/Library/Java/JavaVirtualMachines/jdk-23.jdk/Contents/Home",
+            "default": true
+        }
+    ],
+    "java.compile.nullAnalysis.mode": "automatic"
+}
